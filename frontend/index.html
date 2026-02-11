@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SMS - Login</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container" id="auth-container">
+    <div id="login-section">
+        <h2>Sign In</h2>
+        <input type="text" id="login-email" placeholder="Email or Username (Admin)">
+        <input type="password" id="login-password" placeholder="Password">
+        <button onclick="handleLogin()">Login</button>
+        <span class="toggle-link" onclick="toggleForms('signup')">New Student? Sign Up</span>
+    </div>
+
+    <div id="signup-section" class="hidden">
+        <h2>Sign Up</h2>
+        <input type="text" id="reg-name" placeholder="Full Name">
+        <input type="email" id="reg-email" placeholder="Email">
+        <select id="reg-course">
+          <option value="" disabled selected>Select Course</option>
+        </select>
+        <input type="password" id="reg-password" placeholder="Password (min 6 chars)">
+        <button onclick="handleSignup()">Next</button>
+        <span class="toggle-link" onclick="toggleForms('login')">Already have an account? Sign In</span>
+    </div>
+
+   <div id="marks-section" class="hidden">
+    <h2>Enter Marks (Out of 10)</h2>
+    <input type="number" id="sem1" placeholder="Sem 1 (e.g. 8.5)" max="10" step="0.1">
+    <input type="number" id="sem2" placeholder="Sem 2" max="10" step="0.1">
+    <input type="number" id="sem3" placeholder="Sem 3" max="10" step="0.1">
+    <input type="number" id="sem4" placeholder="Sem 4" max="10" step="0.1">
+    <input type="number" id="sem5" placeholder="Sem 5" max="10" step="0.1">
+    <button onclick="submitMarks()">Submit & Finish</button>
+  </div>
+</div>
+
+<script>
+    let newStudentId = null;
+    async function loadCourses() {
+        try {
+            const res = await fetch('http://localhost:3000/api/courses');
+            const courses = await res.json();
+            const select = document.getElementById('reg-course');
+            
+            // Clear existing except first
+            select.innerHTML = '<option value="" disabled selected>Select Course</option>';
+
+            courses.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.course_name;
+                opt.innerText = c.course_name;
+                select.appendChild(opt);
+            });
+        } catch (error) {
+            console.error("Could not load courses");
+        }
+    }
+    loadCourses();
+
+    function toggleForms(view) {
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('signup-section').classList.add('hidden');
+        document.getElementById('marks-section').classList.add('hidden');
+        document.getElementById(`${view}-section`).classList.remove('hidden');
+    }
+
+    async function handleLogin() {
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+
+        const res = await fetch('http://localhost:3000/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+
+        if (data.role === 'admin') {
+            window.location.href = 'admin.html';
+        } else if (data.role === 'student') {
+            localStorage.setItem('student', JSON.stringify(data.student));
+            window.location.href = 'dashboard.html';
+        } else {
+            alert(data.message);
+        }
+    }
+
+    async function handleSignup() {
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        const course = document.getElementById('reg-course').value;
+        const password = document.getElementById('reg-password').value;
+
+        if (!email.includes('@') || password.length < 6) {
+            return alert("Invalid Email or Password too short");
+        }
+
+        const res = await fetch('http://localhost:3000/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, course, password })
+        });
+        const data = await res.json();
+        
+        if (data.studentId) {
+            newStudentId = data.studentId;
+            toggleForms('marks');
+        } else {
+            alert(data.error);
+        }
+    }
+
+    async function submitMarks() {
+        const marks = [
+            document.getElementById('sem1').value,
+            document.getElementById('sem2').value,
+            document.getElementById('sem3').value,
+            document.getElementById('sem4').value,
+            document.getElementById('sem5').value,
+        ];
+
+        const res = await fetch('http://localhost:3000/api/marks', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ studentId: newStudentId, marks })
+        });
+
+        if (res.ok) {
+            alert("Registration Complete! Please Login.");
+            toggleForms('login');
+        }
+    }
+</script>
+</body>
+</html>

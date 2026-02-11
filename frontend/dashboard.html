@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            background-color: #f0f4f8; /* Very light blue-grey background */
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background: linear-gradient(135deg, #0056b3 0%, #004494 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 86, 179, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        #student-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: block;
+        }
+
+        #student-course {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2px 10px;
+            border-radius: 12px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        /* --- LOGOUT BUTTON --- */
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 20px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #d32f2f;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .main-content {
+            max-width: 1000px;
+            width: 90%;
+            margin: 40px auto;
+            flex: 1;
+        }
+
+        /* --- 3D CARD STYLES --- */
+        .dashboard-grid {
+            display: grid;
+           grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            position: relative;
+            /* The 3D Shadow Effect */
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* Hover Effect for 3D interaction */
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px -5px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Decoration circles for aesthetic */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(0,86,179,0.05) 0%, rgba(0,86,179,0.1) 100%);
+            z-index: 0;
+        }
+
+        .stat-title {
+            color: #6c757d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Specific Colors for Stats */
+        .text-blue { color: #0056b3; }
+        .text-green { color: #28a745; }
+
+        /* --- CHART SECTION --- */
+        .chart-section {
+            grid-column: span 3; /* Full width */
+            height: 450px;
+        }
+       
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+        .dashboard-grid { grid-template-columns: 1fr; }
+        .chart-section { grid-column: span 1; }
+    }
+        
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand-logo">SMS Portal</div>
+        <div style="display: flex; align-items: center;">
+            <div class="user-info">
+                <span id="student-name">Welcome</span>
+                <span id="student-course">Course: Loading...</span>
+            </div>
+            <button onclick="logout()" class="btn-logout">Logout</button>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        
+        <div class="dashboard-grid">
+            <div class="card">
+                <div class="stat-title">My Performance</div>
+                <div class="stat-value text-blue" id="my-avg">0.0</div>
+                <small style="color: #888;">Average GPA over 5 semesters</small>
+            </div>
+
+            <div class="card">
+                <div class="stat-title">Class Average</div>
+                <div class="stat-value text-green" id="class-avg">0.0</div>
+                <small style="color: #888;">Benchmark against peers</small>
+            </div>
+            <div class="card">
+    <div class="stat-title">Attendance</div>
+    <div class="stat-value" id="att-val" style="color: #6610f2;">N/A</div>
+    <small style="color: #888;">Overall Percentile</small>
+</div>
+
+            <div class="card chart-section">
+                <div class="stat-title" style="margin-bottom: 20px;">Academic Trajectory</div>
+                <div style="position: relative; height: 350px; width: 100%;">
+                    <canvas id="marksChart"></canvas>
+                </div>
+            </div>
+            <div class="card" style="grid-column: span 3; margin-top: 20px;">
+    <div class="card-title">My Assignments</div>
+    <div id="assignment-container">
+        </div>
+</div>
+        </div>
+
+    </div>
+
+    <script>
+        const student = JSON.parse(localStorage.getItem('student'));
+        if (!student) window.location.href = 'index.html';
+
+        // 1. Set Name
+        document.getElementById('student-name').innerText = "Hello, " + student.name;
+        
+        // 2. Set Course
+        document.getElementById('student-course').innerText = "Course: " + (student.course || "Not Assigned").toUpperCase();
+
+      async function loadData() {
+    try {
+        // A. Fetch Marks & Class Average
+        const res = await fetch(`http://localhost:3000/api/student/${student.id}`);
+        const data = await res.json();
+        
+        // B. Fetch ATTENDANCE (New Separate Call)
+        const infoRes = await fetch(`http://localhost:3000/api/student-info/${student.id}`);
+        const infoData = await infoRes.json();
+
+        // C. Display Attendance
+        const attDisplay = document.getElementById('att-val');
+        if (infoData.attendance === null || infoData.attendance === undefined) {
+             attDisplay.innerText = "N/A";
+             attDisplay.style.color = "#6c757d"; 
+        } else {
+             attDisplay.innerText = infoData.attendance + "%";
+             attDisplay.style.color = infoData.attendance < 75 ? "#dc3545" : "#6610f2";
+        }
+
+        // D. Display Marks & Graph (Existing Logic)
+        if (!data.marks) return;
+        
+        const m = data.marks;
+        const marksArr = [m.sem1, m.sem2, m.sem3, m.sem4, m.sem5];
+        const sum = marksArr.reduce((a, b) => parseFloat(a) + parseFloat(b), 0);
+        const myAvg = sum / 5;
+
+        document.getElementById('my-avg').innerText = myAvg.toFixed(2);
+        document.getElementById('class-avg').innerText = parseFloat(data.classAverage).toFixed(2);
+
+        // Render Graph
+        const ctx = document.getElementById('marksChart').getContext('2d');
+        let gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(0, 86, 179, 0.2)');   
+        gradient.addColorStop(1, 'rgba(0, 86, 179, 0.0)');
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5'],
+                datasets: [
+                    {
+                        label: 'My GPA',
+                        data: marksArr,
+                        borderColor: '#0056b3',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Class Avg',
+                        data: Array(5).fill(data.classAverage), 
+                        borderColor: '#28a745',
+                        borderDash: [10, 5],
+                        borderWidth: 2,
+                        pointRadius: 0,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { beginAtZero: true, max: 10 }
+                }
+            }
+        });
+
+    } catch (err) {
+        console.error("Error loading data:", err);
+    }
+}
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+
+    async function loadAssignments() {
+        const student = JSON.parse(localStorage.getItem('student'));
+        const res = await fetch(`http://localhost:3000/api/student/assignments/${student.id}`);
+        const assignments = await res.json();
+        const container = document.getElementById('assignment-container');
+        container.innerHTML = '';
+
+        if(assignments.length === 0) {
+            container.innerHTML = '<p style="color:#666;">No assignments pending.</p>';
+            return;
+        }
+
+        assignments.forEach(a => {
+            let statusBadge = '';
+            let actionArea = '';
+
+            if (a.status === 'Verified') {
+                statusBadge = '<span style="background:#d4edda; color:#155724; padding:5px 10px; border-radius:15px; font-size:0.8rem;">Verified ✔</span>';
+                actionArea = '<small style="color:#28a745;">Assignment Completed</small>';
+            } else if (a.status === 'Submitted') {
+                statusBadge = '<span style="background:#fff3cd; color:#856404; padding:5px 10px; border-radius:15px; font-size:0.8rem;">Submitted (Pending Review)</span>';
+                actionArea = '<small style="color:#856404;">Waiting for Admin Verification</small>';
+            } else {
+                statusBadge = '<span style="background:#f8d7da; color:#721c24; padding:5px 10px; border-radius:15px; font-size:0.8rem;">Pending</span>';
+                // Upload Form
+                actionArea = `
+                    <div style="display:flex; gap:10px; margin-top:10px;">
+                        <input type="file" id="file-${a.id}" accept="application/pdf" style="font-size:0.9rem;">
+                        <button onclick="uploadAssignment(${a.id})" style="background:#0056b3; color:white; border:none; padding:8px 15px; border-radius:5px; cursor:pointer;">Upload PDF</button>
+                    </div>
+                `;
+            }
+
+            const html = `
+                <div style="border-bottom:1px solid #eee; padding:15px 0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h4 style="margin:0; color:#333;">${a.title}</h4>
+                        ${statusBadge}
+                    </div>
+                    <p style="color:#666; font-size:0.9rem; margin:5px 0;">${a.description}</p>
+                    ${actionArea}
+                </div>
+            `;
+            container.innerHTML += html;
+        });
+    }
+
+    async function uploadAssignment(assignmentId) {
+        const fileInput = document.getElementById(`file-${assignmentId}`);
+        if(fileInput.files.length === 0) return alert("Please select a PDF file");
+
+        const student = JSON.parse(localStorage.getItem('student'));
+        const formData = new FormData();
+        formData.append('pdfFile', fileInput.files[0]);
+        formData.append('studentId', student.id);
+        formData.append('assignmentId', assignmentId);
+
+        try {
+            const res = await fetch('http://localhost:3000/api/submissions', {
+                method: 'POST',
+                body: formData // No Content-Type header needed for FormData
+            });
+            if(res.ok) {
+                alert("Assignment Submitted!");
+                loadAssignments(); // Refresh list
+            } else {
+                alert("Upload Failed");
+            }
+        } catch(err) {
+            console.error(err);
+        }
+    }
+
+    
+    
+        loadData();
+        loadAssignments();
+
+    </script>
+</body>
+</html>

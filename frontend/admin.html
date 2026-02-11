@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Portal | Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        
+        body {
+            background-color: #f0f4f8; 
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            background: linear-gradient(135deg, #0056b3 0%, #004494 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0, 86, 179, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .btn-logout:hover {
+            background: white;
+            color: #d32f2f;
+            transform: translateY(-2px);
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .main-content {
+            max-width: 1100px;
+            width: 95%;
+            margin: 40px auto;
+        }
+
+        /* --- CARD STYLE --- */
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .card-title {
+            color: #0056b3;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- COURSE MANAGEMENT UI --- */
+        .course-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 12px 15px;
+            border: 2px solid #e0e6ed;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #0056b3;
+        }
+
+        .btn-add {
+            background: #0056b3;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover { background: #004494; }
+
+        .course-badge {
+            background: #eef4ff;
+            color: #0056b3;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #d0e0ff;
+        }
+
+        .course-badge b {
+            color: #dc3545;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        /* --- TABLE STYLES --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #edf2f7;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background-color: #fcfdfe;
+        }
+
+        .btn-save {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-delete {
+            background: #fff0f0;
+            color: #dc3545;
+            border: 1px solid #ffcccc;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #dc3545;
+            color: white;
+        }
+
+        /* Attendance Input inside table */
+        .att-input {
+            width: 70px;
+            padding: 5px 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand-logo">Admin Portal</div>
+        <button onclick="window.location.href='index.html'" class="btn-logout">Logout</button>
+    </nav>
+
+    <div class="main-content">
+        
+        <div class="card">
+            <div class="card-title">Manage Courses</div>
+            <div class="course-input-group">
+                <input type="text" id="new-course" placeholder="Enter Course Name (e.g., B.Sc CS)" style="flex:1;">
+                <button onclick="addCourse()" class="btn-add">Add Course</button>
+            </div>
+            <div id="course-list" style="display:flex; gap:10px; flex-wrap:wrap;">
+                </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Student Records</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Course</th>
+                        <th>Marks (S1-S5)</th>
+                        <th>Attendance (%)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="student-table">
+                    </tbody>
+            </table>
+        </div>
+        <div class="card">
+    <div class="card-title">Assignment Center</div>
+    
+    <div style="margin-bottom: 30px; border-bottom: 1px solid #eee; padding-bottom: 20px;">
+        <h4 style="margin-bottom:10px; color:#666;">Create New Assignment</h4>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <input type="text" id="assign-title" placeholder="Assignment Title (e.g., History Essay)" style="flex:1;">
+            <input type="text" id="assign-desc" placeholder="Description/Instructions" style="flex:2;">
+            <button onclick="postAssignment()" class="btn-add">Post</button>
+        </div>
+    </div>
+
+    <h4 style="margin-bottom:10px; color:#666;">Student Submissions</h4>
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Assignment</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="submission-list"></tbody>
+    </table>
+</div>
+
+    </div>
+
+    <script>
+        // 1. Load Students & Display Attendance Input
+        async function loadStudents() {
+            const res = await fetch('http://localhost:3000/api/admin/students');
+            const students = await res.json();
+            const tbody = document.getElementById('student-table');
+            tbody.innerHTML = '';
+
+            students.forEach(s => {
+                const marks = `${s.sem1 || '-'}, ${s.sem2 || '-'}, ${s.sem3 || '-'}, ${s.sem4 || '-'}, ${s.sem5 || '-'}`;
+                const attVal = (s.attendance !== null && s.attendance !== undefined) ? s.attendance : '';
+
+                const row = `
+                    <tr>
+                        <td style="font-weight:600; color:#0056b3;">#${s.id}</td>
+                        <td style="font-weight:600;">${s.name}</td>
+                        <td><span style="color:#666;">${s.course}</span></td>
+                        <td style="color:#555; font-family:monospace;">${marks}</td>
+                        <td>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="number" id="att-${s.id}" value="${attVal}" placeholder="N/A" 
+                                       class="att-input" max="100" min="0">
+                                <button onclick="updateAttendance(${s.id})" class="btn-save">Save</button>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="btn-delete" onclick="deleteStudent(${s.id})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // 2. Update Attendance Function
+        async function updateAttendance(id) {
+            const val = document.getElementById(`att-${id}`).value;
+            
+            if(val === '' || val < 0 || val > 100) {
+                return alert("Enter a valid % (0-100)");
+            }
+
+            try {
+                const res = await fetch(`http://localhost:3000/api/admin/attendance/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ attendance: val })
+                });
+
+                if(res.ok) {
+                    alert("Attendance saved successfully!");
+                } else {
+                    alert("Server Error while saving.");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Connection Failed. Is your server running?");
+            }
+        }
+
+        // --- Course Management ---
+        async function loadCourses() {
+            const res = await fetch('http://localhost:3000/api/courses');
+            const courses = await res.json();
+            const list = document.getElementById('course-list');
+            list.innerHTML = '';
+            courses.forEach(c => {
+                list.innerHTML += `
+                    <div class="course-badge">
+                        ${c.course_name} 
+                        <b onclick="deleteCourse(${c.id})">&times;</b>
+                    </div>`;
+            });
+        }
+
+        async function addCourse() {
+            const courseName = document.getElementById('new-course').value;
+            if(!courseName) return alert("Please enter a course name");
+            await fetch('http://localhost:3000/api/courses', {
+                method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ courseName })
+            });
+            document.getElementById('new-course').value = '';
+            loadCourses();
+        }
+
+        async function deleteCourse(id) {
+            if(confirm("Are you sure you want to delete this course?")) {
+                await fetch(`http://localhost:3000/api/courses/${id}`, { method: 'DELETE' });
+                loadCourses();
+            }
+        }
+
+        async function deleteStudent(id) {
+            if(confirm('Are you sure you want to remove this student from the system?')) {
+                await fetch(`http://localhost:3000/api/admin/student/${id}`, { method: 'DELETE' });
+                loadStudents();
+            }
+        }
+        async function postAssignment() {
+        const title = document.getElementById('assign-title').value;
+        const description = document.getElementById('assign-desc').value;
+        
+        if(!title) return alert("Title is required");
+
+        await fetch('http://localhost:3000/api/assignments', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ title, description })
+        });
+        alert("Assignment Posted to All Students!");
+        document.getElementById('assign-title').value = '';
+        document.getElementById('assign-desc').value = '';
+    }
+
+    // 2. Load Submissions
+    async function loadSubmissions() {
+        const res = await fetch('http://localhost:3000/api/admin/submissions');
+        const subs = await res.json();
+        const tbody = document.getElementById('submission-list');
+        tbody.innerHTML = '';
+
+        subs.forEach(s => {
+            let actionBtn = '';
+            let statusColor = '#dc3545'; // Red for Submitted
+
+            if(s.status === 'Verified') {
+                statusColor = '#28a745'; // Green for Verified
+                actionBtn = '<span style="color:#28a745; font-weight:bold;">✔ Done</span>';
+            } else {
+                actionBtn = `<button onclick="verifySubmission(${s.id})" style="background:#007bff; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">Verify</button>`;
+            }
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.student_name}</td>
+                    <td>${s.assignment_title}</td>
+                    <td style="color:${statusColor}; font-weight:bold;">${s.status}</td>
+                    <td>${actionBtn}</td>
+                </tr>
+            `;
+        });
+    }
+
+    async function verifySubmission(id) {
+        await fetch(`http://localhost:3000/api/admin/verify/${id}`, { method: 'PUT' });
+        loadSubmissions();
+    }
+
+    
+        // Initial Load
+        loadStudents();
+        loadCourses();
+        loadSubmissions();
+
+    </script>
+</body>
+</html>
